@@ -1,0 +1,48 @@
+{
+  "aria": "Ticket Switchboard on AWS: the employee's browser loads the web app from CloudFront and S3, signs in with Cognito and posts a ticket to API Gateway, which checks the ID token and calls the handler Lambda. The handler asks Bedrock to classify the ticket and stores it in DynamoDB; the table's stream then fires a notifier Lambda that publishes to the team's SNS topic, which emails the team.",
+  "kind_labels": {"cloud": "AWS service", "model": "AI model", "app": "People"},
+  "boundaries": [
+    {"x": 20,  "y": 20,  "w": 240, "h": 440, "label": "EMPLOYEE'S BROWSER"},
+    {"x": 20,  "y": 480, "w": 240, "h": 220, "label": "TEAM INBOXES"},
+    {"x": 280, "y": 20,  "w": 720, "h": 680, "label": "AWS CLOUD", "note": "one terraform apply"}
+  ],
+  "cards": [
+    {"x": 50,  "y": 190, "kind": "app",   "icon": "browser",  "title": "Help desk web app",  "detail": "employee or IT staff"},
+    {"x": 50,  "y": 530, "kind": "app",   "icon": "bell",     "title": "Team inbox",         "detail": "one of 5 teams"},
+    {"x": 310, "y": 98,  "kind": "cloud", "icon": "key",      "title": "Cognito",            "detail": "sign-in, user groups"},
+    {"x": 550, "y": 98,  "kind": "cloud", "icon": "cloud",    "title": "CloudFront + S3",    "detail": "serves the web app"},
+    {"x": 310, "y": 290, "kind": "cloud", "icon": "gateway",  "title": "API Gateway",        "detail": "POST, GET /tickets"},
+    {"x": 550, "y": 290, "kind": "cloud", "icon": "lambda",   "title": "Handler Lambda",     "detail": "validates, classifies"},
+    {"x": 790, "y": 290, "kind": "model", "icon": "sparkle",  "title": "Bedrock",            "detail": "Ministral 3 8B"},
+    {"x": 550, "y": 530, "kind": "data",  "icon": "database", "title": "DynamoDB table",     "detail": "tickets + stream"},
+    {"x": 790, "y": 530, "kind": "cloud", "icon": "lambda",   "title": "Notifier Lambda",    "detail": "on each new ticket"},
+    {"x": 310, "y": 530, "kind": "cloud", "icon": "queue",    "title": "SNS team topics",    "detail": "SES verified sender"}
+  ],
+  "notes": [
+    {"x": 880, "y": 140, "lines": ["The user waits", "for steps 3 to 6;", "7 and 8 run after"]},
+    {"x": 410, "y": 259, "lines": ["checks the ID token"], "anchor": "start"}
+  ],
+  "arrows": [
+    {"d": "M140,190 L140,70 L640,70 L640,98", "badge": [390, 70, 1]},
+    {"d": "M230,200 L310,200", "both": true, "badge": [270, 200, 2]},
+    {"d": "M230,300 L310,300", "both": true, "badge": [270, 300, 3]},
+    {"d": "M490,350 L550,350", "both": true, "badge": [520, 350, 4]},
+    {"d": "M730,350 L790,350", "both": true, "badge": [760, 350, 5]},
+    {"d": "M640,410 L640,530", "badge": [640, 470, 6]},
+    {"d": "M730,590 L790,590", "badge": [760, 590, 7]},
+    {"d": "M880,650 L880,680 L400,680 L400,650", "badge": [640, 680, 8]},
+    {"d": "M310,590 L230,590"},
+    {"d": "M400,290 L400,218", "dashed": true}
+  ],
+  "steps": [
+    {"title": "Browser → CloudFront",  "lines": ["load the web app", "from S3 over HTTPS"]},
+    {"title": "Browser ↔ Cognito",     "lines": ["managed sign-in,", "returns an ID token"]},
+    {"title": "Browser ↔ API Gateway", "lines": ["POST /tickets with", "the ID token"]},
+    {"title": "API Gateway ↔ handler", "lines": ["token checked, then", "proxied to Lambda"]},
+    {"title": "Handler ↔ Bedrock",     "lines": ["category, priority,", "team and next steps"]},
+    {"title": "Handler → DynamoDB",    "lines": ["ticket stored, reply", "goes to the user"]},
+    {"title": "Stream → notifier",     "lines": ["each new item fires", "the notifier Lambda"]},
+    {"title": "Notifier → SNS → inbox", "lines": ["team topic emails", "the owning team"]}
+  ],
+  "legend": ["data", "model", "app", "cloud"]
+}

@@ -12,15 +12,20 @@ and the right team gets an email — in about a second, with no servers to run.
 The whole stack is defined in Terraform. There is nothing to click in the
 console to stand it up.
 
+<!-- project-metrics:start -->
+<!-- Generated from docs/metrics.json by the project-metrics plugin. Edit the JSON, then re-run. -->
+
 | Metric | Value | Why |
 |---|---|---|
-| **Difficulty** | Intermediate (3/5) | No hard algorithms — the challenge is wiring 9 services, their IAM, and two dependency traps Terraform makes explicit |
-| **Depth** | Broad, shallow (2/5) | Touches a lot; each piece is the happy path. Input validation, model-output fallbacks and 26 tests lift the handler above the rest |
-| **Maturity** | Dev / demo | Reproducible deploy, scoped IAM, tested — but no alarms, DLQ, CI or remote state, and the bucket is public by design |
-| **Scope** | 9 AWS services · 2 Lambdas · 6 modules · ~56 resources · ~1.3k lines Terraform + 230 Python | An integration project, not an algorithms one |
-| **Cost & build time** | <$0.50 · ~8 min to deploy | Fully serverless, teardown is one command |
+| **Difficulty** | Intermediate (3/5) | No hard algorithms. The challenge is wiring 9 services, their IAM, and two dependency traps Terraform makes explicit. |
+| **Depth** | Broad, shallow (2/5) | Touches a lot; each piece is the happy path. Input validation, model-output fallbacks and 25 offline tests lift the handler above the rest. No retries, DLQ or idempotency on the stream path. |
+| **Maturity** | Dev / demo (2/5) | Reproducible Terraform deploy, scoped IAM, 25 tests and one-command teardown. Hardened demo needs CI, alarms, retries with a DLQ and remote locked state; none are in place. |
+| **Scope** | 9 AWS services · 2 Lambdas · 6 modules · 56 resources · ~1.2k lines Terraform + ~0.2k Python + ~0.2k front end | An integration project, not an algorithms one. Also ~0.1k lines of tests. |
+| **Cost & build time** | <$0.50 per demo session (est.) · ~8 min to stand up | Fully serverless; almost all of the cost is Bedrock inference. Teardown is one command. |
+| **Data sensitivity** | Demo data only | Tickets carry employee names and free text; a real deployment would need retention rules and PITR on the table. |
 
-Scored with [`docs/project-metrics.md`](docs/project-metrics.md).
+Type: Cloud / IaC · Scored with [`docs/project-metrics.md`](docs/project-metrics.md) on 2026-11-17 at `1af4682`.
+<!-- project-metrics:end -->
 
 ## Contents
 
@@ -238,6 +243,6 @@ left enabled accrues charges over time.
 
 **On this documentation.** Written with [Claude Code](https://claude.com/claude-code)
 — the git log records which commits. The Terraform validates and the handler
-has 26 offline tests; AWS service behaviour cited here was checked against AWS
+has 25 offline tests; AWS service behaviour cited here was checked against AWS
 documentation in November 2026. The prose, diagrams and scorecard may still
 contain errors, so verify anything you depend on.
