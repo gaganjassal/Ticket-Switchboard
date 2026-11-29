@@ -1,0 +1,194 @@
+{
+  "schema": "project-metrics/v1",
+  "repo": "JassalCorp-AI-Lab/Ticket-Switchboard",
+  "assessed": "2026-11-17",
+  "commit": "1af4682",
+  "type": {
+    "primary": "cloud-iac",
+    "also": [
+      "llm-agent"
+    ]
+  },
+  "tiles": [
+    {
+      "slot": "sizeA",
+      "value": "9",
+      "label": "AWS services",
+      "source": "Bedrock, Lambda, API Gateway, Cognito, DynamoDB, S3, CloudFront, SNS, SES (IAM and CloudWatch Logs not counted)"
+    },
+    {
+      "slot": "sizeB",
+      "value": "56",
+      "label": "resources",
+      "source": "Instances at variable defaults: root 4 + dynamodb 1 + notifications 11 (5 topics, 5 subscriptions, 1 SES identity) + 2 lambda modules x 5 + frontend 5 + cognito 9 + api_gateway 16"
+    },
+    {
+      "slot": "proof",
+      "value": "25",
+      "label": "tests",
+      "source": "python terraform/tests/test_handler.py: 25 checks, all passing on 2026-11-17"
+    },
+    {
+      "slot": "cost",
+      "value": "<$0.50",
+      "label": "to run a demo, est.",
+      "source": "README Cost: $0.00-0.50 for a 2-3 hour session; not a billing measurement",
+      "measured": false
+    },
+    {
+      "slot": "time",
+      "value": "~8 min",
+      "label": "to stand up",
+      "source": "README Getting started: terraform apply takes 5-8 minutes, mostly CloudFront"
+    }
+  ],
+  "difficulty": {
+    "level": 3,
+    "name": "Intermediate",
+    "why": "No hard algorithms. The challenge is wiring 9 services, their IAM, and two dependency traps Terraform makes explicit."
+  },
+  "depth": {
+    "level": 2,
+    "name": "Broad, shallow",
+    "why": "Touches a lot; each piece is the happy path. Input validation, model-output fallbacks and 25 offline tests lift the handler above the rest. No retries, DLQ or idempotency on the stream path."
+  },
+  "maturity": {
+    "level": 2,
+    "name": "Dev / demo",
+    "why": "Reproducible Terraform deploy, scoped IAM, 25 tests and one-command teardown. Hardened demo needs CI, alarms, retries with a DLQ and remote locked state; none are in place.",
+    "gates": [
+      {
+        "level": 2,
+        "gate": "Reproducible setup",
+        "ok": true,
+        "evidence": "Terraform with .terraform.lock.hcl; one terraform apply"
+      },
+      {
+        "level": 2,
+        "gate": "Automated tests",
+        "ok": true,
+        "evidence": "terraform/tests/test_handler.py, 25 offline checks with boto3 stubbed"
+      },
+      {
+        "level": 2,
+        "gate": "Documented teardown",
+        "ok": true,
+        "evidence": "README Clean up: terraform destroy"
+      },
+      {
+        "level": 2,
+        "gate": "Least-privilege IAM",
+        "ok": true,
+        "evidence": "terraform/main.tf: inline policies scoped to the model ARN, table, stream and topic ARNs"
+      },
+      {
+        "level": 3,
+        "gate": "CI on every push",
+        "ok": false,
+        "evidence": "No .github/workflows"
+      },
+      {
+        "level": 3,
+        "gate": "Observability",
+        "ok": false,
+        "evidence": "Lambda log groups exist, but no errors surface anywhere"
+      },
+      {
+        "level": 3,
+        "gate": "Alarms",
+        "ok": false,
+        "evidence": "No CloudWatch alarms"
+      },
+      {
+        "level": 3,
+        "gate": "Retries + DLQ",
+        "ok": false,
+        "evidence": "Event source mapping has no on-failure destination; no DLQ on either Lambda"
+      },
+      {
+        "level": 3,
+        "gate": "Remote, locked state",
+        "ok": false,
+        "evidence": "No backend block: local state"
+      }
+    ]
+  },
+  "scope": {
+    "summary": "9 AWS services · 2 Lambdas · 6 modules · 56 resources · ~1.2k lines Terraform + ~0.2k Python + ~0.2k front end",
+    "why": "An integration project, not an algorithms one. Also ~0.1k lines of tests.",
+    "loc": {
+      "app": 230,
+      "frontend": 233,
+      "tests": 86,
+      "infra": 1155
+    }
+  },
+  "cost_build": {
+    "summary": "<$0.50 per demo session (est.) · ~8 min to stand up",
+    "why": "Fully serverless; almost all of the cost is Bedrock inference. Teardown is one command."
+  },
+  "optional": [
+    {
+      "metric": "Data sensitivity",
+      "value": "Demo data only",
+      "why": "Tickets carry employee names and free text; a real deployment would need retention rules and PITR on the table."
+    }
+  ],
+  "showcase": {
+    "title": "Ticket Switchboard",
+    "summary": "Serverless AI help desk on AWS. Bedrock triages and routes IT tickets, Cognito secures the API, and DynamoDB Streams fire the alerts, all from one `terraform apply`.",
+    "tech": [
+      "Bedrock",
+      "Lambda",
+      "API Gateway",
+      "Cognito",
+      "DynamoDB",
+      "SNS",
+      "CloudFront",
+      "Terraform"
+    ],
+    "focus": [
+      "Serverless",
+      "IaC",
+      "GenAI"
+    ],
+    "diagram": {
+      "src": "docs/architecture.svg",
+      "alt": "Architecture diagram of Ticket Switchboard on AWS: CloudFront and S3 serve the app, Cognito signs users in, API Gateway invokes a Lambda that calls Bedrock and writes to DynamoDB, and a DynamoDB stream triggers a notifier Lambda that publishes to SNS"
+    }
+  },
+  "backlog": [
+    {
+      "gap": "No CI",
+      "why": "fmt, validate and the handler tests run only when someone remembers.",
+      "blocks_level": 3
+    },
+    {
+      "gap": "No alarms or dashboards",
+      "why": "Nothing reports a rising Bedrock error rate or a stuck stream iterator.",
+      "blocks_level": 3
+    },
+    {
+      "gap": "No DLQ on either Lambda",
+      "why": "A poison record on the stream retries until it expires, then is lost silently.",
+      "blocks_level": 3
+    },
+    {
+      "gap": "Local Terraform state",
+      "why": "No locking, so concurrent applies would corrupt it.",
+      "blocks_level": 3
+    },
+    {
+      "gap": "Notifier is not idempotent",
+      "why": "Stream delivery is at-least-once, so a retry can send a duplicate alert."
+    },
+    {
+      "gap": "Public S3 bucket",
+      "why": "Required by the S3 website origin; CloudFront OAC with a REST origin removes it."
+    },
+    {
+      "gap": "No API throttling or WAF",
+      "why": "The endpoint is open to the internet behind auth, with no rate limit."
+    }
+  ]
+}
